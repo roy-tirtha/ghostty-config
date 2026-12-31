@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import pty
 import re
+import select
+import time
 import shutil
 import struct
 import subprocess
@@ -33,7 +35,7 @@ class Setup(unittest.TestCase):
 
     def call(self, *args, ok=True, **env):
         result = subprocess.run(args, cwd=ROOT, env={**self.env, **env}, text=True,
-                                capture_output=True, stdin=subprocess.DEVNULL, timeout=25)
+                                capture_output=True, stdin=subprocess.DEVNULL, timeout=540)
         self.assertEqual(result.returncode == 0, ok, (args, result.stdout, result.stderr))
         return result.stdout
 
@@ -49,7 +51,7 @@ class Setup(unittest.TestCase):
                 effective = self.call(GHOSTTY, "+show-config")
                 self.assertIn("theme = Night Owl", effective)
                 self.assertNotIn("command =", self.target.read_text())
-                self.assertNotIn("launch.sh", effective)
+                self.assertNotIn("start.sh", effective)
                 shaders = re.findall(r"^custom-shader = (.+)$", effective, re.M)
                 expected = {"original": ["blaze", "rainbow", "gradient"], "minimal": []}
                 self.assertEqual([Path(s).stem for s in shaders], expected.get(name, [name]))
@@ -73,14 +75,14 @@ class Setup(unittest.TestCase):
         for file in keep:
             file.parent.mkdir(exist_ok=True, parents=True)
             file.write_bytes(sentinel)
-        args = (INSTALL, "--yes", "--preset", "original", "--greeting", "banner")
+        args = (INSTALL, "--yes", "--preset", "original", "--profile", "core")
         self.call(*args)
         first = config.read_bytes()
         self.assertIn("Already installed", self.call(*args))
         self.assertEqual(config.read_bytes(), first)
-        self.assertIn("launch.sh' banner", self.call(GHOSTTY, "+show-config"))
+        self.assertNotIn("start.sh", self.call(GHOSTTY, "+show-config"))
         self.call(INSTALL, "--preset", "minimal", "--yes")
-        self.assertNotIn(b"launch.sh", config.read_bytes())
+        self.assertNotIn(b"start.sh", config.read_bytes())
         backups = [p.read_bytes() for p in self.xdg.glob("night-owl/*/before")]
         self.assertCountEqual(backups, [sentinel, first])
         self.call(RESTORE, "--dry-run")
@@ -124,7 +126,7 @@ exec "$REAL_GHOSTTY" "$@"
         original = self.target.read_bytes()
         self.call(INSTALL, "--yes", "--preset", "local", ok=False)
         self.call(INSTALL, "--yes", "--preset", "../bad", ok=False)
-        self.call(INSTALL, "--yes", "--greeting", "banner", SHELL="/bin/bash", ok=False)
+        self.call(INSTALL, "--yes", "--profile", "bad", ok=False)
         self.xdg.mkdir(parents=True)
         extra = self.xdg / "config"
         extra.touch()
@@ -145,47 +147,100 @@ exec "$REAL_GHOSTTY" "$@"
         self.call(RESTORE, "--yes", ok=False)
         self.assertEqual(self.target.read_bytes(), managed)
 
-    def test_greeting(self):
-        resources = self.home / "resources"
-        (resources / "shell-integration").mkdir(parents=True)
-        launch = ROOT / "greeting/launch.sh"
-        env = dict(self.env, TERM="xterm-ghostty", TERM_PROGRAM="ghostty",
-                   GHOSTTY_RESOURCES_DIR=str(resources), SHELL="/usr/bin/true")
+    def test_dependencies(self):
+        self.call(INSTALL, "--profile", "unknown", "--yes", ok=False)
+        self.call(INSTALL, "--profile", "complete", "--yes", ok=False)
+        fake = self.home / "ghostty"
+        fake.write_text('#!/bin/sh\nif [ "$1" = +list-fonts ]; then echo Menlo; exit; fi\nexec "$REAL" "$@"\n')
+        fake.chmod(0o700)
+        self.call(INSTALL, "--profile", "core", "--yes", ok=False,
+                  PATH=f"{self.home}:{self.env['PATH']}", REAL=GHOSTTY)
+        self.assertFalse(self.target.exists())
 
-        def capture(cols=80, rows=24, style="banner", **override):
+    def test_greeting(self):
+        script = ROOT / "greeting/greeting.zsh"
+
+        def capture(cols, rows, style="big"):
             master, slave = pty.openpty()
             try:
                 fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
-                subprocess.run([launch, style], env={**env, **override}, check=True,
-                               stdin=slave, stdout=slave, timeout=5)
-                os.set_blocking(master, False)
-                try:
-                    return os.read(master, 4096).decode("ascii")
-                except BlockingIOError:
-                    return ""
+                env = dict(self.env, TERM="xterm-ghostty", LANG="en_US.UTF-8",
+                           PATH=os.environ["PATH"], owl_dir=str(script.parent))
+                # Use a PTY for stty, a pipe for the lettering.
+                return subprocess.check_output(
+                    ["/bin/zsh", "-f", "-c", 'source "$1"; owl_greet "$2"', "test", script, style],
+                    stdin=slave, env=env, timeout=10).decode()
             finally:
                 os.close(master)
                 os.close(slave)
 
-        # A nested interactive Zsh does not pass through Ghostty's command again.
-        nested = self.home / "nested"
-        nested.write_text("#!/bin/bash\nexec /bin/zsh -fic 'print nested-ok'\n")
-        nested.chmod(0o700)
-        output = capture(SHELL=str(nested))
-        self.assertEqual(output.count("N I G H T"), 1)
-        self.assertIn("nested-ok", output)
-        self.assertEqual(capture(42, 12).count("N I G H T"), 1)
-        self.assertIn("Ghostty", capture(41))
-        self.assertIn("Ghostty", capture(style="simple"))
-        self.assertEqual(capture(7), "")
-        self.assertEqual(capture(rows=2), "")
-        self.assertEqual(self.call(launch, "banner", **env), "")
-        for program in ("vscode", "Apple_Terminal", "iTerm.app", "WarpTerminal", "kitty", "Alacritty"):
-            self.assertEqual(capture(TERM_PROGRAM=program), "")
-        for key in ("SSH_TTY", "SSH_CONNECTION", "SSH_CLIENT", "TMUX", "STY", "VSCODE_PID"):
-            self.assertEqual(capture(**{key: "present"}), "")
-        self.assertEqual(capture(GHOSTTY_RESOURCES_DIR=""), "")
-        self.assertEqual(capture(TERM="dumb"), "")
+        self.assertEqual(capture(9, 12), "")
+        self.assertEqual(capture(120, 3), "")
+        self.assertIn("NIGHT OWL", capture(31, 14))
+        self.assertIn("NIGHT OWL", capture(80, 30, "simple"))
+        if shutil.which("figlet"):
+            text = re.sub(r"\x1b\[[0-9;]*m", "", capture(32, 14))
+            self.assertEqual([len(row) for row in text.splitlines()[:6]], [29]*6)
+            self.assertIn("M A C", text)
+            self.assertNotIn("access granted", text)
+
+    @unittest.skipUnless(os.environ.get("TEST_COMPLETE") == "1", "requires CLI tools and network")
+    def test_complete(self):
+        self.native.mkdir(parents=True)
+        self.target.write_text("font-size = 17\n")
+        keep = [self.home / name for name in (".zshrc", ".zprofile", ".zshenv", ".zlogin",
+                ".zsh_history", "Library/Preferences/com.googlecode.iterm2.plist",
+                "Library/Preferences/com.apple.Terminal.plist", "Library/Application Support/Code/User/settings.json")]
+        for f in keep:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("echo PRIVATE_STARTUP\n")
+        env = dict(PATH=os.environ["PATH"], LANG="en_US.UTF-8")
+        args = (INSTALL, "--profile", "complete", "--yes")
+        self.call(*args, "--dry-run", **env)
+        self.assertEqual(self.target.read_text(), "font-size = 17\n")
+        self.call(*args, **env)
+        self.assertIn("Already installed", self.call(*args, **env))
+        self.call(GHOSTTY, "+validate-config")
+        self.assertIn("start.sh", self.call(GHOSTTY, "+show-config"))
+        release = self.native / "night-owl" / self.target.read_text().splitlines()[0].split()[-1]
+        resources = Path(GHOSTTY).resolve().parents[1] / "Resources/ghostty"
+        launch = ["/bin/bash", "--noprofile", "--norc", release / "start.sh"]
+        for program in ("ghostty", "vscode", "Apple_Terminal", "iTerm.app", "kitty"):
+            with self.subTest(program=program):
+                master, slave = pty.openpty()
+                try:
+                    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 34, 120, 0, 0))
+                    shell_env = dict({**self.env, **env}, PATH="/usr/bin:/bin:/usr/sbin:/sbin",
+                                     TERM="xterm-ghostty", TERM_PROGRAM=program,
+                                     GHOSTTY_RESOURCES_DIR=str(resources))
+                    with subprocess.Popen(launch, cwd=self.home, env=shell_env, stdin=slave,
+                                          stdout=slave, stderr=slave) as proc:
+                        marker = self.home / "profile-ok"
+                        marker.unlink(missing_ok=True)
+                        os.write(master, b"(( $+functions[p10k] && $+functions[_zsh_highlight] && $+functions[_zsh_autosuggest_start] )) && touch profile-ok\nexit 0\n")
+                        data = b""
+                        deadline = time.monotonic() + 20
+                        while time.monotonic() < deadline:
+                            if select.select([master], [], [], .1)[0]:
+                                data += os.read(master, 16384)
+                            elif proc.poll() is not None:
+                                break
+                        if proc.poll() is None:
+                            proc.kill()
+                            self.fail("Shell did not exit")
+                    self.assertNotIn(b"PRIVATE_STARTUP", data)
+                    self.assertEqual(marker.exists(), program == "ghostty")
+                    self.assertEqual(b"NIGHT OWL" in data, program == "ghostty")
+                finally:
+                    os.close(master)
+                    os.close(slave)
+        self.assertFalse((self.home / ".cache").exists() and list((self.home / ".cache").glob("p10k*")))
+        self.call(INSTALL, "--profile", "core", "--yes")
+        self.assertNotIn("command =", self.target.read_text())
+        self.call(RESTORE, "--yes")
+        self.assertEqual(self.target.read_text(), "font-size = 17\n")
+        for f in keep:
+            self.assertEqual(f.read_text(), "echo PRIVATE_STARTUP\n")
 
     def test_links_and_media(self):
         for doc in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md")]:
