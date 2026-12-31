@@ -14,7 +14,7 @@ void mainImage(out vec4 color, in vec2 pixel) {
     float fraction = side / max(1.0, iCurrentCursor.w);
     float band = 1.0 - smoothstep(0.37, 0.52, abs(fraction));
     float fade = smoothstep(age, age + 0.3, along) * (1.0 - smoothstep(0.93, 1.0, along));
-    vec3 phase = vec3(0.0, 0.667, 0.333) + fraction + along * 0.22 - age * 0.3;
+    vec3 phase = vec3(0.0, 0.667, 0.333) + 0.26 * fraction + along * 0.95 - age * 0.3;
     vec3 spectrum = 0.59 + 0.41 * cos(6.283185 * phase);
-    color.rgb = mix(color.rgb, spectrum, 0.72 * band * fade * (1.0 - age));
+    color.rgb = mix(color.rgb, spectrum, 0.83 * band * fade * (1.0 - age));
 }

@@ -16,5 +16,10 @@ void mainImage(out vec4 color, in vec2 pixel) {
     float heat = max(0.0, 1.0 - age - t - abs(ember));
     float mask = smoothstep(0.0, 0.09, t) * smoothstep(0.0, 0.48, heat);
     vec3 fire = mix(vec3(1.0, 0.21, 0.08), vec3(1.0, 0.88, 0.35), heat);
-    color.rgb = mix(color.rgb, fire, 0.86 * mask);
+    // Follow the moving head with a soft amber halo outside the hot core.
+    float along = clamp(t, 0.0, 1.0 - age);
+    vec2 radial = (pixel - head - along * path) / width;
+    float glow = exp(-1.45 * dot(radial, radial)) * (1.0 - age - along);
+    color.rgb += vec3(0.95, 0.22, 0.025) * glow;
+    color.rgb = mix(color.rgb, fire, 0.96 * mask);
 }

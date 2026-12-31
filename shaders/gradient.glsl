@@ -14,5 +14,5 @@ void mainImage(out vec4 color, in vec2 pixel) {
     float d = length(pixel - mix(a, b, t)) / radius;
     vec3 ink = mix(vec3(0.68, 0.44, 1.0), vec3(0.31, 0.96, 0.95), t);
     float weight = (1.0 - smoothstep(0.2, 1.0, d)) * (1.0 - age);
-    color.rgb = mix(color.rgb, ink, 0.78 * weight * (1.0 - smoothstep(0.9, 1.0, t)));
+    color.rgb = mix(color.rgb, ink, 0.56 * weight * (1.0 - smoothstep(0.9, 1.0, t)));
 }
