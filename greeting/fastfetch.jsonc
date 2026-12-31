@@ -1,0 +1,22 @@
+{
+  "logo": {
+    "type": "file",
+    "color": {"1": "#5ec9d6", "2": "#bff5f9", "3": "#c792ea", "4": "#ffeb95"},
+    "padding": {"right": 5}
+  },
+  "display": {"separator": "  "},
+  "modules": [
+    {"type": "custom", "format": "\u001b[1;38;2;94;201;214mnight owl\u001b[37m @ \u001b[38;2;94;201;214mghostty\u001b[0m"},
+    {"type": "custom", "format": "\u001b[38;5;60m┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\u001b[0m"},
+    {"key": "󰀵 OS      ", "keyColor": "#8fe3e8", "type": "os", "format": "{name} {version} {arch}"},
+    {"key": "󰌢 Host    ", "keyColor": "#8fe3e8", "type": "host", "format": "{name}"},
+    {"key": "󰒋 Kernel  ", "keyColor": "#5ec9d6", "type": "kernel", "format": "{sysname} {release}"},
+    {"key": "󰅐 Uptime  ", "keyColor": "#5ec9d6", "type": "uptime"},
+    {"key": "󰆍 Shell   ", "keyColor": "#5ec9d6", "type": "shell"},
+    {"key": "󰆍 Terminal", "keyColor": "#5ec9d6", "type": "terminal"},
+    {"key": "󰘚 CPU     ", "keyColor": "#7fd4ff", "type": "cpu"},
+    {"key": "󰢮 GPU     ", "keyColor": "#7fd4ff", "type": "gpu"},
+    {"key": "󰍛 Memory  ", "keyColor": "#7fd4ff", "type": "memory"},
+    {"key": "󰋊 Disk    ", "keyColor": "#4aa8c9", "type": "disk", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})"}
+  ]
+}
