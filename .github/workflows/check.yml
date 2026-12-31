@@ -1,0 +1,18 @@
+name: macOS checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  configuration:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Ghostty on the disposable runner
+        run: brew install --cask ghostty
+      - name: Check scripts and isolated installations
+        run: |
+          for script in scripts/*.sh greeting/*.sh; do /bin/bash -n "$script"; done
+          python3 tests/check.py
