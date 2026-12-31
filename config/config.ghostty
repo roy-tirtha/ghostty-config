@@ -1,0 +1,27 @@
+# Night Owl provides the ANSI palette. Keep the ink and paper independent.
+theme = Night Owl
+background = 0B1220
+foreground = D6E4FF
+background-opacity = 0.88
+background-blur = 20
+background-opacity-cells = true
+
+font-family = JetBrains Mono
+font-size = 14
+font-thicken = true
+
+# The grid is measured in cells. Padding is measured in points.
+window-width = 120
+window-height = 34
+window-padding-x = 18
+window-padding-y = 14
+window-padding-balance = true
+window-padding-color = background
+macos-titlebar-style = transparent
+macos-window-buttons = visible
+macos-window-shadow = true
+
+cursor-style = block
+cursor-style-blink = true
+bell-features = false
+resize-overlay = never
