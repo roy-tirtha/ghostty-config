@@ -23,5 +23,7 @@ macos-window-shadow = true
 
 cursor-style = block
 cursor-style-blink = true
+# Keep Zsh integration from changing the prompt cursor to a bar.
+shell-integration-features = no-cursor
 bell-features = false
 resize-overlay = never
