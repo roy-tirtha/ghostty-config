@@ -4,6 +4,14 @@ owl_greet() {
   local line art
   local -i i=1 rows cols
   read -r rows cols < <(stty size 2>/dev/null) || return 0
+  # The initial macOS surface can report a temporary, narrow grid.
+  if [[ $2 == startup ]] && (( cols < 90 || rows < 21 )); then
+    repeat 8; do
+      sleep 0.04
+      read -r rows cols < <(stty size 2>/dev/null) || return 0
+      (( cols >= 90 && rows >= 21 )) && break
+    done
+  fi
   (( cols >= 10 && rows >= 4 )) || return 0
   if [[ $1 == big ]] && (( cols >= 32 && rows >= 14 && $+commands[figlet] )); then
     art=$(command figlet -w "$cols" -f "$owl_dir/owl.flf" OWL)

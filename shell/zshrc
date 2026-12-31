@@ -3,7 +3,10 @@
 typeset -g owl_dir=$ZDOTDIR
 unset ZDOTDIR
 typeset -g ZDOTDIR=$owl_dir
-typeset -g owl_state=${owl_dir:h:h}/state
+typeset -g owl_state=${owl_dir:h}/state
+# Keep compiled prompt state away from other Powerlevel10k installations.
+unset XDG_CACHE_HOME
+typeset -g XDG_CACHE_HOME=$owl_dir/cache
 typeset -g HISTFILE=$owl_state/history
 HISTSIZE=5000
 SAVEHIST=5000
@@ -16,7 +19,7 @@ done < "$owl_dir/bin-paths"
 unset owl_bin
 source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
 source "$owl_dir/greeting.zsh"
-owl_greet simple
+owl_greet simple startup
 
 autoload -Uz compinit
 compinit -i -d "$owl_state/zcompdump"
@@ -43,6 +46,7 @@ typeset -g POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
 source "$owl_dir/deps/p10k/powerlevel10k.zsh-theme"
 
 alias gst='git status' glog='git log --oneline --decorate --graph'
+export LS_COLORS='di=1;36:ln=35:so=32:pi=33:ex=31:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=30;43'
 alias ls='eza --icons=auto' ll='eza -l --icons=auto' la='eza -la --icons=auto' tree='eza --tree --icons=auto'
 alias md='glow' mdp='glow -p'
 alias fastfetch-big='owl_greet big' fastfetch-simple='owl_greet simple'
@@ -52,7 +56,7 @@ owl-monitor() {
   { cp "$owl_dir/btop.conf" "$cfg" && command btop --config "$cfg" } always { command rm -f "$cfg" }
 }
 if (( $+commands[zoxide] )); then
-  typeset -g _ZO_DATA_DIR=$owl_state
+  export _ZO_DATA_DIR=$owl_state
   eval "$(zoxide init zsh --cmd cd)"
 fi
 source "$owl_dir/deps/suggestions/zsh-autosuggestions.zsh"
