@@ -1,0 +1,2 @@
+custom-shader = ../shaders/rainbow.glsl
+custom-shader-animation = true

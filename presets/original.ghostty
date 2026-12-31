@@ -1,0 +1,5 @@
+# Three passes, in order. Each pass samples the previous pass.
+custom-shader = ../shaders/blaze.glsl
+custom-shader = ../shaders/rainbow.glsl
+custom-shader = ../shaders/gradient.glsl
+custom-shader-animation = true

@@ -1,0 +1,2 @@
+custom-shader = ../shaders/blaze.glsl
+custom-shader-animation = true

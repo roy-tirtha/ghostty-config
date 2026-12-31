@@ -1,0 +1,2 @@
+custom-shader = ../shaders/gradient.glsl
+custom-shader-animation = true

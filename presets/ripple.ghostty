@@ -1,0 +1,2 @@
+custom-shader = ../shaders/ripple.glsl
+custom-shader-animation = true
