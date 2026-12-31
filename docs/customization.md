@@ -15,25 +15,16 @@ Open [config/config.ghostty](../config/config.ghostty). The built-in Night Owl t
 | `window-width`, `window-height` | `120`, `34` | Initial columns and rows, subject to window management |
 | `cursor-style-blink` | `true` | Set to `false` for a steady block |
 
-The titlebar is transparent with visible traffic lights and a window shadow. There are no custom shortcuts. The `no-cursor` integration feature keeps Ghostty’s shell integration from switching the blinking block to a bar. Applications can still request a different cursor.
+The titlebar is transparent with native buttons and shadow. Complete disables the shell integration's automatic bar cursor so the purple block remains visible. Apps can request another cursor.
 
-## Optional Zsh greeting
+## Greeting and prompt
 
-![Cyan ASCII lettering in a real Ghostty window](../assets/screenshots/greeting.png)
+Complete calls `owl_greet simple startup` in [shell/zshrc](../shell/zshrc). Change `simple` to `big` for the FIGlet heading or remove the call to suppress it. The commands `fastfetch-simple` and `fastfetch-big` remain available. Edit [the panel](../greeting/fastfetch.jsonc) to remove modules, [the owl](../greeting/owl.txt) for the block artwork, or [the greeting](../greeting/greeting.zsh) for the heading and gradient. The small display font contains only O, W and L.
 
-```sh
-./scripts/install.sh --preset original --greeting banner
-```
+To hide the clock, remove `time` from `POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS`. Use the same file for Ghostty-only aliases. Reinstall with `./scripts/install.sh --profile complete`. Core does not load any of these files.
 
-Choose `simple` for a single cyan word or `off` to remove the launcher. The banner uses six cyan shades and plain ASCII. The lettering adapts to the initial terminal size. Below 42 columns or 12 rows it becomes one line. Below 8 columns or 3 rows it stays quiet. Edit the colors or lettering in [launch.sh](../greeting/launch.sh) and keep lines within 41 printable characters.
+## Isolation
 
-The greeting borrows the color treatment of a FIGlet and Fastfetch welcome. It needs neither tool. It reads the terminal size and prints static text, with no username, hostname, machine inventory or personal image.
+Ghostty launches [start.sh](../shell/start.sh) with an explicit path. It sets ZDOTDIR for a single interactive Zsh and [loads the official integration](https://ghostty.org/docs/features/shell-integration) from Ghostty's resources. The release drops ZDOTDIR from the exported environment. A nested Zsh follows your usual startup rules. System-wide Zsh files can still run. No default shell, shared startup file, other terminal preference or remote host is configured.
 
-## What starts when
-
-- With greetings off, the installed file sets no command. Ghostty chooses your normal shell.
-- When enabled, Ghostty’s [command setting](https://ghostty.org/docs/config/reference#command) launches the wrapper for each new window, tab or split. Explicit Zsh integration preserves the native integration even though the entry point is Bash. The wrapper hands off to your login shell. Disable the greeting before switching away from Zsh.
-- The launcher checks input and output terminals, the Ghostty program marker, its integration resources and terminal type. SSH, tmux, screen and VS Code markers suppress output. A local banner can appear before you subsequently start SSH or tmux.
-- Nested shells, commands in other emulators and remote machines never source this wrapper. No global startup file, prompt, shell framework or alias changes. Your existing greeting scripts may still run independently.
-
-A program running inside Ghostty, including an SSH client, naturally uses the colors of that window. Nothing is installed on a remote host. Learn more about [Ghostty shell integration](https://ghostty.org/docs/features/shell-integration).
+These profiles replace the old `--greeting` switch. Existing managed installs can upgrade with either profile and keep their original restore point.

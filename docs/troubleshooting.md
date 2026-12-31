@@ -17,8 +17,12 @@
 
 **A previous install was interrupted.** Check for another running setup process. Only after it has stopped, use `rmdir` on the exact empty `.night-owl-lock` directory named in the error. Recheck the dry run. Incomplete snapshots stay private and inactive.
 
-**The font differs.** Check `ghostty +list-fonts --family="JetBrains Mono"`. Install missing faces in Font Book and restart Ghostty. The captures use SemiBold. The greeting needs no icon font.
+**The font differs.** Run `ghostty +list-fonts --family="JetBrains Mono"`. The exact face is JetBrains Mono SemiBold. Install the [verified version](installation.md) in Font Book, resolve duplicates and restart the app. Use current Ghostty for its built-in symbol fallback. Unexpected spacing can also come from other font faces or manual font zoom.
 
-**The banner is missing or repeats.** The default is off. Enable it with `--greeting banner` on Zsh. A small pane gets a short greeting. A shell profile that clears the screen can erase it. If you already run Fastfetch or another greeting, select `--greeting off` to avoid doubling up. Never source the launcher from a profile.
+**The greeting is short or absent.** Check that you selected Complete. Enlarge the window and run `fastfetch-simple` or `fastfetch-big`. Compact panes deliberately omit the panel. Check `command -v fastfetch figlet eza glow btop`. If tools moved, reinstall from a terminal that can find them. The launcher avoids SSH, tmux, screen and VS Code contexts.
 
-**The cursor moves without a trail.** Check the [preset and rendering guide](shaders.md). With the default macOS shortcuts, Command-Shift-Comma reloads configuration and Command-D splits right. Changing a launch command requires a new surface.
+**A download failed.** The old entry stays active. Check GitHub access and retry. If the checksum differs, stop and review the archive against its pinned source. Never disable verification.
+
+**The cursor moves without a trail.** See the [preset guide](shaders.md). Check focus and restart after changing a launch command. Minimal has no shader.
+
+**My usual aliases are missing.** Complete intentionally bypasses your personal startup files. Add only the aliases you want to the [isolated shell](customization.md) or return to Core.

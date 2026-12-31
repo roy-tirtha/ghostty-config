@@ -1,49 +1,61 @@
-# Install or restore on macOS
+# Install on a new Mac
 
-## Before you start
+## Prerequisites for both profiles
 
-1. Download [Ghostty](https://ghostty.org/download), move it to Applications and open it once. The scripts look for the CLI on your PATH and in the system and user Applications folders.
-2. For the pictured type, download [JetBrains Mono](https://www.jetbrains.com/lp/mono/). Open the font files in Font Book and choose **Install**. This manual step makes the family available to macOS. The scripts never install fonts or change font preferences in other apps. You can proceed with Ghostty’s fallback.
-3. Open a terminal and run `git --version`. If macOS offers Command Line Tools, finish that installation before cloning. The installer uses macOS Bash and standard utilities. Python is only needed for development tests.
-
-Verified on Apple Silicon with macOS 26.7.5 and Ghostty 1.4.0. The scripts avoid architecture-specific package paths. Intel macOS is expected to work with a compatible Ghostty build and remains untested. The installer requires macOS.
-
-## Guided setup
+1. Install [Ghostty](https://ghostty.org/download) in Applications. The captures use 1.4.0. Open it once. Save your work before restarting it later.
+2. Download [JetBrainsMono-SemiBold.ttf from JetBrains Mono 2.304](https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.304/fonts/ttf/JetBrainsMono-SemiBold.ttf). Double-click the file and choose **Install** in Font Book. The reference Mac had only this face installed. Avoid adding other weights for the closest match. Restart Ghostty after font changes.
+3. Run `git --version` in Apple Terminal. If prompted, install the Command Line Tools and wait for them to finish. If needed, run `xcode-select --install`.
+4. Clone once, or open your existing copy.
 
 ```sh
 git clone https://github.com/roy-tirtha/ghostty-config.git
 cd ghostty-config
-./scripts/install.sh --dry-run
-./scripts/install.sh
 ```
 
-Read the printed target. **Installation replaces the entire active Ghostty file after backup.** This includes any custom command, imports, keybindings or profiles in that file. Imported files stay on disk. If you want to retain those behaviors, use the manual option below. Type a [preset name](shaders.md), pick a greeting and confirm with `y`. Pressing Return at the final question cancels. Quit and reopen Ghostty after saving your work.
+To verify the exact font before installing, run `shasum -a 256 ~/Downloads/JetBrainsMono-SemiBold.ttf`. The expected digest is `1b3bfa1ed5665a4ce3f9feb68d2d4e40e70bf8b4b7d9a3edd418f321b4e166a0`. The installer checks the face name reported by Ghostty and stops if it is absent. Font Book registers the face for the account. No other app's selected font is changed.
 
-The project uses the same shell you already have. The optional [greeting](customization.md) requires Zsh. Leave it off for a custom launcher or another shell.
+## Core
 
-## Explicit choices
-
-Run from the clone. Specifying a preset skips the menu and still asks for confirmation. Every invocation is a full selection. Omitted flags mean `original` and `off`.
+Core installs the window, colors, type and cursor effects. It leaves shell selection to Ghostty. If you already customized your shell, that shell will still run its own startup files.
 
 ```sh
-./scripts/install.sh --preset gradient --greeting simple --dry-run
-./scripts/install.sh --preset gradient --greeting simple
+./scripts/install.sh --profile core --dry-run
+./scripts/install.sh --profile core
 ```
 
-For unattended use, add `--yes` only after reviewing the destination and accepting replacement. The same flag works with `./scripts/uninstall.sh`. No installer command uses sudo, Homebrew or a network download. An identical installation is a no-op.
+## Complete
+
+Install the CLI tools first. With [Homebrew](https://brew.sh/) available in this terminal, run the following command.
+
+```sh
+brew install fastfetch figlet eza glow btop
+```
+
+Zoxide is optional. Run `brew install zoxide` before installation for history-aware `cd`. Under either architecture, run `brew --prefix` to check your actual prefix. If Homebrew is newly installed, use its printed shellenv command in this terminal session. No shared startup edit is needed. Equivalent binaries on your PATH also work. Use a native terminal on Apple Silicon to avoid mixing Rosetta tools and ARM executables.
+
+```sh
+./scripts/install.sh --profile complete --dry-run
+./scripts/install.sh --profile complete
+```
+
+Complete reads tool locations from PATH at installation and records their directories for launches from Finder. Reinstall after moving tools. It uses macOS Zsh, even if your normal shell is different. Your usual aliases, environment managers and private profile settings will be absent in this shell. The installer fetches three GitHub source archives and one prebuilt Git status helper after confirmation. SHA-256 checks run before unpacking. See [dependencies and versions](fidelity.md). Both arm64 and x86_64 archives were checked. Only arm64 was executed.
+
+## Guided setup and verification
+
+Running `./scripts/install.sh` without flags opens the same installer with a profile and preset menu. Return selects Core and Original. Review the target and type `y` to confirm. The operation **backs up and replaces the entire Ghostty configuration**, including any custom command, imports or shortcuts. Files referenced by imports remain on disk. Use `--yes` only for unattended runs after reviewing the corresponding dry run. Each invocation is a complete selection. An identical install skips replacement.
+
+Quit and reopen Ghostty. Verify with `ghostty +validate-config`. If the CLI isn't on PATH, use `/Applications/Ghostty.app/Contents/MacOS/ghostty` in its place. With Complete, try `fastfetch-big`, `ls` and the [sample project](fidelity.md#repeat-the-workflows). If switching profiles, start a new window after restarting.
 
 ## Where files go
 
-The installer checks both the legacy `config` and current `config.ghostty` filenames in these locations.
+The installer checks both `config` and `config.ghostty` in these locations.
 
 - `~/Library/Application Support/com.mitchellh.ghostty/`
 - `$XDG_CONFIG_HOME/ghostty/`, defaulting to `~/.config/ghostty/`
 
-It uses the single existing file or creates the native macOS `config.ghostty`. Multiple files and symlinks require manual review. If you set XDG_CONFIG_HOME in your shell, check that Ghostty launched from Finder uses the same environment. See [Ghostty configuration discovery](https://ghostty.org/docs/config).
+It uses the single existing file or creates the native macOS `config.ghostty`. Multiple files and symlinks require manual review. If you set XDG_CONFIG_HOME, check that Finder and your installer shell see the same location. See [Ghostty configuration discovery](https://ghostty.org/docs/config).
 
-The installer creates a private `night-owl/<UTC timestamp>.<random suffix>/` snapshot beside the file. Each snapshot includes the previous file as `before` when one existed, a copy of the installed entry, the original restore reference and the assets for that install. Treat backups as private. Paths with spaces are supported. The optional launcher rejects quotes and backslashes in its path.
-
-Ghostty validates the candidate in the destination directory before it replaces the target. The installer copies the files it needs, so moving the clone later is safe. Keep it handy for updates and recovery.
+Each private `night-owl/<UTC timestamp>.<suffix>/` snapshot beside the target contains the previous entry as `before` when present, restore metadata, the new entry and its assets. Complete also keeps local history and completion data in `night-owl/state/` and prompt caches inside its release. Protect these like shell history. The installer validates the candidate from the destination directory before replacing the entry. Spaces work. Complete rejects quotes and backslashes in the installation path.
 
 ## Restore the original
 
@@ -52,15 +64,15 @@ Ghostty validates the candidate in the destination directory before it replaces 
 ./scripts/uninstall.sh
 ```
 
-Confirm the printed restore point, then reopen Ghostty. After any number of switches, this returns to the file from **before the first install**. On a fresh setup it removes the managed file. Ghostty may later create a default template. The uninstaller checks the active file against its saved copy and verifies the original backup with SHA-256. It retains the inactive snapshots so older configurations and any files you added are safe. See [recovery](troubleshooting.md) if a check fails.
+Confirm and restart Ghostty. After any number of switches, this returns to the file from **before the first install**. If none existed, it removes the managed file. Ghostty may subsequently create a default template. The uninstaller verifies the active entry and the original backup. It keeps inactive snapshots, local history, downloaded plugins, fonts and CLI packages. Review those separately before deleting anything. See [troubleshooting](troubleshooting.md) for edited entries or failed checks.
 
 ## Keep an existing config by hand
 
-Make a dated copy of your active file first. Read [the base](../config/config.ghostty) and copy only the appearance lines you want into your existing config. For an effect, copy the desired GLSL file from [shaders](../shaders/blaze.glsl) into a new `my-effects` directory beside your config. For example, after copying Blaze, add the following two settings.
+Back it up. Copy selected appearance settings from [the base](../config/config.ghostty) into the existing file. For example, copy [Blaze](../shaders/blaze.glsl) into a new `my-effects` directory beside the configuration and add these settings.
 
 ```ini
 custom-shader = my-effects/blaze.glsl
 custom-shader-animation = true
 ```
 
-Each additional shader adds a pass. Check for earlier shader entries and imports before combining them. Use `ghostty +validate-config` and reopen the app. Restore your manual backup to undo manual changes. The uninstaller only recognizes its own installations.
+Each shader adds a pass. Review earlier imports first. Verify with `ghostty +validate-config`. Restore your own backup to undo a manual installation.
