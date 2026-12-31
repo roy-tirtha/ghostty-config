@@ -3,12 +3,12 @@ owl_greet() {
   local -a shades=(191\;245\;249 168\;230\;239 144\;214\;230 121\;199\;220 97\;183\;211 74\;168\;201)
   local line art
   local -i i=1 rows cols
-  read -r rows cols < <(stty size 2>/dev/null) || return 0
+  read -r rows cols <<< "$(stty size 2>/dev/null)" || return 0
   # The initial macOS surface can report a temporary, narrow grid.
   if [[ $2 == startup ]] && (( cols < 90 || rows < 21 )); then
     repeat 8; do
       sleep 0.04
-      read -r rows cols < <(stty size 2>/dev/null) || return 0
+      read -r rows cols <<< "$(stty size 2>/dev/null)" || return 0
       (( cols >= 90 && rows >= 21 )) && break
     done
   fi
