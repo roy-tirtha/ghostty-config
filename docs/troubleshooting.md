@@ -1,6 +1,6 @@
 # Troubleshooting
 
-**Ghostty will not open or the screen is blank.** Open Apple Terminal, return to your clone and run `./scripts/uninstall.sh --dry-run`. Check the path, then run `./scripts/uninstall.sh`. To retry without shaders use `./scripts/install.sh --preset minimal`.
+**Ghostty will not open or the screen is blank.** Open Apple Terminal, return to your clone and run `./scripts/uninstall.sh --dry-run`. Check the path, then run `./scripts/uninstall.sh`. To retry without shaders, pass your active profile (`--profile core` or `--profile complete`) with `--preset minimal`, e.g. `./scripts/install.sh --profile complete --preset minimal` (omitting `--profile` defaults to `core`).
 
 **The CLI is missing.** With the standard application location, use these commands.
 
