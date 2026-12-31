@@ -87,6 +87,7 @@ render_entry() {
     fi
     if [[ $profile == complete ]]; then
         echo 'shell-integration = zsh'
+        echo 'shell-integration-features = no-cursor'
         printf "command = shell:/bin/bash --noprofile --norc '%s/%s/start.sh'\n" "$store" "$id"
     fi
 }

@@ -20,6 +20,10 @@ void mainImage(out vec4 color, in vec2 pixel) {
     float along = clamp(t, 0.0, 1.0 - age);
     vec2 radial = (pixel - head - along * path) / width;
     float glow = exp(-1.45 * dot(radial, radial)) * (1.0 - age - along);
-    color.rgb += vec3(0.95, 0.22, 0.025) * glow;
+    color.rgb = min(vec3(1.0), color.rgb + vec3(1.1, 0.25, 0.03) * glow);
+    // Leave a hot, bright center under the spectrum for the first few frames.
+    float core = (1.0 - smoothstep(0.50, 0.88, abs(across))) *
+                 step(0.0, t) * (1.0 - smoothstep(0.0, 0.32, age + t - 0.79));
+    color.rgb = mix(color.rgb, vec3(1.0, 0.83, 0.015), core * (1.0 - age));
     color.rgb = mix(color.rgb, fire, 0.96 * mask);
 }
