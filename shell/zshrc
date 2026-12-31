@@ -1,0 +1,59 @@
+# Installed as .zshrc in this release alone. Do not export it to child shells.
+[[ -o interactive && $TERM_PROGRAM == ghostty && -t 0 && -t 1 ]] || return
+typeset -g owl_dir=$ZDOTDIR
+unset ZDOTDIR
+typeset -g ZDOTDIR=$owl_dir
+typeset -g owl_state=${owl_dir:h:h}/state
+typeset -g HISTFILE=$owl_state/history
+HISTSIZE=5000
+SAVEHIST=5000
+setopt append_history hist_ignore_space hist_ignore_dups
+bindkey -e
+typeset -gU path
+while IFS= read -r owl_bin; do
+  [[ -d $owl_bin ]] && path=("$owl_bin" $path)
+done < "$owl_dir/bin-paths"
+unset owl_bin
+source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
+source "$owl_dir/greeting.zsh"
+owl_greet simple
+
+autoload -Uz compinit
+compinit -i -d "$owl_state/zcompdump"
+typeset -g GITSTATUS_CACHE_DIR=$owl_dir/deps/gitstatus
+typeset -g GITSTATUS_AUTO_INSTALL=0
+# Apply only the relevant options on top of the pinned upstream preset.
+source "$owl_dir/deps/p10k/config/p10k-lean-8colors.zsh"
+typeset -ga POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(os_icon dir vcs newline prompt_char)
+typeset -ga POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(status command_execution_time background_jobs time newline)
+typeset -g POWERLEVEL9K_MODE=nerdfont-v3
+typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_PREFIX='%4F╭─'
+typeset -g POWERLEVEL9K_MULTILINE_NEWLINE_PROMPT_PREFIX='%4F├─'
+typeset -g POWERLEVEL9K_MULTILINE_LAST_PROMPT_PREFIX='%4F╰─'
+typeset -g POWERLEVEL9K_LEFT_PROMPT_FIRST_SEGMENT_START_SYMBOL=' '
+typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR='·'
+typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_FOREGROUND=4
+typeset -g POWERLEVEL9K_LEFT_PROMPT_LAST_SEGMENT_END_SYMBOL=' '
+typeset -g POWERLEVEL9K_RIGHT_PROMPT_FIRST_SEGMENT_START_SYMBOL=' '
+typeset -g POWERLEVEL9K_EMPTY_LINE_{LEFT_PROMPT_LAST_SEGMENT_END,RIGHT_PROMPT_FIRST_SEGMENT_START}_SYMBOL='%{%}'
+typeset -g POWERLEVEL9K_VCS_BRANCH_ICON='\uF126 '
+typeset -g POWERLEVEL9K_TIME_FORMAT='%D{%I:%M:%S %p}'
+typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
+typeset -g POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
+source "$owl_dir/deps/p10k/powerlevel10k.zsh-theme"
+
+alias gst='git status' glog='git log --oneline --decorate --graph'
+alias ls='eza --icons=auto' ll='eza -l --icons=auto' la='eza -la --icons=auto' tree='eza --tree --icons=auto'
+alias md='glow' mdp='glow -p'
+alias fastfetch-big='owl_greet big' fastfetch-simple='owl_greet simple'
+owl-monitor() {
+  local cfg
+  cfg=$(mktemp "$owl_state/monitor.XXXXXX") || return
+  { cp "$owl_dir/btop.conf" "$cfg" && command btop --config "$cfg" } always { command rm -f "$cfg" }
+}
+if (( $+commands[zoxide] )); then
+  typeset -g _ZO_DATA_DIR=$owl_state
+  eval "$(zoxide init zsh --cmd cd)"
+fi
+source "$owl_dir/deps/suggestions/zsh-autosuggestions.zsh"
+source "$owl_dir/deps/highlighting/zsh-syntax-highlighting.zsh"

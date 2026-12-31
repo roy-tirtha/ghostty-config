@@ -7,6 +7,7 @@ background-blur = 20
 background-opacity-cells = true
 
 font-family = JetBrains Mono
+font-style = SemiBold
 font-size = 14
 font-thicken = true
 
@@ -23,7 +24,5 @@ macos-window-shadow = true
 
 cursor-style = block
 cursor-style-blink = true
-# Keep Zsh integration from changing the prompt cursor to a bar.
-shell-integration-features = no-cursor
 bell-features = false
 resize-overlay = never
