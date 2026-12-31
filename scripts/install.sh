@@ -1,17 +1,19 @@
 #!/bin/bash
 source "$(dirname "$0")/common.sh" || exit 1
 
+source "$root/scripts/dependencies.sh" || exit 1
+
 usage() {
     cat <<'HELP'
-Usage: ./scripts/install.sh [--preset NAME] [--greeting off|simple|banner]
+Usage: ./scripts/install.sh [--profile core|complete] [--preset NAME]
                             [--dry-run] [--yes]
 Presets: original (default), minimal, blaze, rainbow, gradient, ripple, local
 --yes accepts replacement after backup and skips all questions.
-With no options, choose interactively. The greeting defaults to off.
+With no options, choose interactively. Core uses your existing shell. Complete downloads isolated Zsh plugins.
 HELP
 }
 preset=original
-greeting=off
+profile=core
 dry=no
 yes=no
 guided=no
@@ -19,7 +21,7 @@ if [[ $# == 0 && -t 0 ]]; then guided=yes; fi
 while (( $# )); do
     case $1 in
         --preset) preset=${2:?Missing preset}; shift ;;
-        --greeting) greeting=${2:?Missing greeting}; shift ;;
+        --profile) profile=${2:?Missing profile}; shift ;;
         --dry-run) dry=yes ;;
         --yes) yes=yes ;;
         --help|-h) usage; exit 0 ;;
@@ -36,15 +38,15 @@ done
 version=$("$bin" +version | sed -n '1p')
 printf '%s • %s\n' "$version" "$(uname -m)"
 fonts=$("$bin" +list-fonts)
-if ! grep -qx 'JetBrains Mono' <<< "$fonts"; then
-    printf 'JetBrains Mono was not found. Ghostty will use a fallback. See docs/installation.md.\n'
+if ! grep -Eq '^[[:space:]]+JetBrains Mono SemiBold$' <<< "$fonts"; then
+    fail "Install JetBrains Mono SemiBold with Font Book. See docs/installation.md."
 fi
 if [[ $guided == yes ]]; then
+    read -r -p 'Profile (core/complete) [core] ' answer
+    profile=${answer:-core}
     printf 'Presets: original, minimal, blaze, rainbow, gradient, ripple, local\n'
     read -r -p 'Preset [original] ' answer
     preset=${answer:-original}
-    read -r -p 'Zsh greeting (off/simple/banner) [off] ' answer
-    greeting=${answer:-off}
 fi
 case $preset in
     original|blaze|rainbow|gradient|ripple|minimal) ;;
@@ -53,14 +55,17 @@ case $preset in
         for file in "${local_files[@]}"; do plain "$HOME/.config/ghostty/shaders/$file.glsl"; done ;;
     *) fail "Unknown preset. See --help." ;;
 esac
-case $greeting in
-    off) ;;
-    simple|banner)
-        [[ ${SHELL:-} == */zsh && -x $SHELL ]] || fail "The optional greeting requires Zsh. Use --greeting off."
-        [[ $store != *"'"* && $store != *'"'* && $store != *'\'* ]] || fail "Use --greeting off for paths containing quotes or backslashes." ;;
-    *) fail "Choose off, simple or banner." ;;
+case $profile in
+    core) ;;
+    complete)
+        [[ $store != *"'"* && $store != *'"'* && $store != *'\'* ]] || fail "Unsupported quotes or backslashes in config path."
+        safe_path "$store/state"
+        check_tools
+        shell_files=(shell/{zshrc,start.sh,btop.conf} greeting/{greeting.zsh,owl.flf,owl.txt,fastfetch.jsonc} scripts/dependencies.sh)
+        ;;
+    *) fail "Choose core or complete." ;;
 esac
-printf 'Preset • %s    Greeting • %s\n' "$preset" "$greeting"
+printf 'Profile • %s    Preset • %s\n' "$profile" "$preset"
 if [[ $current != absent ]]; then
     printf 'Replace the entire config after backup under %s. Existing settings will be inactive.\n' "$store"
 fi
@@ -80,9 +85,9 @@ render_entry() {
     else
         printf 'config-file = night-owl/%s/presets/%s.ghostty\n' "$id" "$preset"
     fi
-    if [[ $greeting != off ]]; then
+    if [[ $profile == complete ]]; then
         echo 'shell-integration = zsh'
-        printf "command = shell:/bin/bash --noprofile --norc '%s/%s/launch.sh' %s\n" "$store" "$id" "$greeting"
+        printf "command = shell:/bin/bash --noprofile --norc '%s/%s/start.sh'\n" "$store" "$id"
     fi
 }
 
@@ -95,8 +100,15 @@ already_installed() {
             cmp -s "$root/$file" "$store/$active/$file" || return 1
         done
     fi
-    if [[ $greeting != off ]]; then
-        cmp -s "$root/greeting/launch.sh" "$store/$active/launch.sh" || return 1
+    if [[ $profile == complete ]]; then
+        for file in "${shell_files[@]}"; do
+            cmp -s "$root/$file" "$store/$active/${file##*/}" || return 1
+        done
+        cmp -s "$root/shell/zshrc" "$store/$active/.zshrc" || return 1
+        bin_paths | cmp -s - "$store/$active/bin-paths" || return 1
+        for file in p10k/powerlevel10k.zsh-theme highlighting/zsh-syntax-highlighting.zsh suggestions/zsh-autosuggestions.zsh gitstatus/gitstatusd-darwin-$(uname -m); do
+            [[ -s $store/$active/deps/$file ]] || return 1
+        done
     fi
     return 0
 }
@@ -125,7 +137,13 @@ if [[ $preset != local ]]; then
     cp "$root/presets/$preset.ghostty" "$release/presets/"
     cp "$root"/shaders/{blaze,rainbow,gradient,ripple}.glsl "$release/shaders/"
 fi
-if [[ $greeting != off ]]; then cp "$root/greeting/launch.sh" "$release/launch.sh"; fi
+if [[ $profile == complete ]]; then
+    mkdir -p "$store/state" "$release/cache"
+    for file in "${shell_files[@]}"; do cp "$root/$file" "$release/"; done
+    cp "$release/zshrc" "$release/.zshrc"
+    bin_paths > "$release/bin-paths"
+    install_plugins
+fi
 render_entry "$id" > "$entry"
 
 # Validate from the destination directory so the relative import resolves.
