@@ -1,90 +1,79 @@
 # Night Owl for Ghostty
 
-A macOS Ghostty config with deep blue glass, JetBrains Mono and animated cursor trails. Choose a ripple, layer three GLSL effects or keep the screen still.
+Deep blue glass, JetBrains Mono and a moving cursor trail for macOS. Keep your shell with **Core**, or get the prompt, greeting and tools shown here with **Complete**.
 
-![Night Owl in Ghostty with the optional cyan ASCII greeting, palette and blinking block cursor](assets/screenshots/night-owl.png)
+![Complete in a native Ghostty window showing the owl, Fastfetch, Git prompt and a palette script](assets/screenshots/cover.png)
 
-[Ghostty](https://ghostty.org/) is a terminal app. This project changes **Ghostty only**. You keep your shell, prompt, aliases and startup files. Apple Terminal, VS Code and other terminals keep their own settings.
+**Complete · Original preset** · [Compare eight Retina window pairs](docs/fidelity.md) · [See the cursor effects](docs/shaders.md)
 
-The screenshots show real Ghostty windows. The colored prompt and `palette` demo command are separate from this project. The ASCII greeting is optional.
+## Choose your setup
 
-## Get started
+| | Core | Complete |
+| --- | --- | --- |
+| Night Owl, 14 pt SemiBold, blur and shaders | Yes | Yes |
+| Shell | Your normal shell | Isolated Zsh for Ghostty |
+| Prompt and startup | Yours | Powerlevel10k and the owl greeting |
+| Editing and commands | Yours | Suggestions, highlighting, Git shortcuts, file icons and monitoring |
 
-1. Install [Ghostty for macOS](https://ghostty.org/download) and open it once. For the pictured font, install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) in Font Book. Ghostty can use a fallback.
-2. In a terminal with Git available, clone the project and preview the destination.
+Neither profile edits your shared shell files, changes your default shell or configures other terminals. Complete skips your personal Zsh startup files in Ghostty.
+
+## Install
+
+1. Install [Ghostty](https://ghostty.org/download). Open [JetBrains Mono SemiBold 2.304](https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.304/fonts/ttf/JetBrainsMono-SemiBold.ttf) in Font Book and click **Install**. Run `git --version` and finish any macOS developer tools prompt.
+2. **Complete only** — with [Homebrew](https://brew.sh/) installed, run `brew install fastfetch figlet eza glow btop`. Core skips this step.
+3. Open Apple Terminal and run the following once.
 
 ```sh
 git clone https://github.com/roy-tirtha/ghostty-config.git
 cd ghostty-config
-./scripts/install.sh --dry-run
-```
-
-3. Run the guided installer. Press Return for **Original** and **greeting off**, then type `y` to confirm.
-
-```sh
 ./scripts/install.sh
 ```
 
-4. Save your work, quit Ghostty and reopen it. Type a long command and use Control-A and Control-E to move the cursor.
+Choose `core` or `complete`, press Return for the Original trail and review the destination. Confirm with `y`, then quit and reopen Ghostty. Complete downloads checksum-verified plugins and a Git helper.
 
-> **Already have a Ghostty config?** The installer backs it up, then replaces the whole file. Your previous Ghostty shortcuts, imports and launch command become inactive. To keep them, use the [manual setup](docs/installation.md#keep-an-existing-config-by-hand).
+> The installer backs up and replaces the **whole Ghostty config**. To preview first, run `./scripts/install.sh --profile complete --dry-run` or substitute `core`. [New Mac guide and manual setup](docs/installation.md)
 
-## Pick a cursor
+## Inside Complete
 
-**Original** combines Blaze, Rainbow and Gradient in one animated trail.
+Every window below comes from the installed Complete profile. Click an image to inspect the full 2212 × 1486 capture.
 
-![Original three-pass animated cursor moving across a command](assets/previews/original.webp)
-
-| Preset | What you see |
+| Start with the owl · `fastfetch-big` | Navigate · `tree` and `cd src` |
 | --- | --- |
-| [Minimal](docs/shaders.md#minimal) | The same window without shaders |
-| [Rainbow](docs/shaders.md#rainbow) | A wide band of color |
-| [Blaze](docs/shaders.md#blaze) | A tapered amber streak |
-| [Gradient](docs/shaders.md#gradient) | A slim violet-to-cyan trail |
-| [Ripple](docs/shaders.md#ripple) | An expanding ring where the cursor lands |
+| [![Gradient OWL lettering and Fastfetch](assets/screenshots/big.png)](assets/screenshots/big.png) | [![File icons and a shell script running in src](assets/screenshots/files.png)](assets/screenshots/files.png) |
+| **Review changes · `gst` and `glog -4`** | **Edit · Zsh highlights and suggests a command** |
+| [![Git status, history and diff](assets/screenshots/git.png)](assets/screenshots/git.png) | [![Highlighted command with a muted history suggestion](assets/screenshots/edit.png)](assets/screenshots/edit.png) |
+| **Read Markdown · `md README.md`** | **Watch CPU and memory · `owl-monitor`** |
+| [![Rendered Markdown in Glow](assets/screenshots/glow.png)](assets/screenshots/glow.png) | [![btop graphs without processes or network details](assets/screenshots/monitor.png)](assets/screenshots/monitor.png) |
 
-![Ripple moving between words in Ghostty](assets/previews/ripple.webp)
+[Automatic greeting](assets/screenshots/welcome.png) · [Transparency and blur](assets/screenshots/glass.png) · [Try the sample project](docs/fidelity.md#repeat-the-workflows)
 
-[Watch every effect](docs/shaders.md) · [See the original workspace](assets/screenshots/original-workspace.png)
+The public greeting uses original owl artwork in place of a personal portrait. The [visual audit](docs/fidelity.md) explains the other privacy changes and the differences from the reference Mac.
 
-Original uses new shaders in the same order as the reference setup. The separate [Local option](docs/shaders.md#local) uses the exact three third-party files if you already have them.
+## Choose a cursor
 
-## Switch presets or add a greeting
+Both profiles support these effects. The recordings show Complete. Try Control-A and Control-E on a long command.
 
-From the clone, run one of these commands and reopen Ghostty. Each run sets both choices. The greeting defaults to off.
+**Original** layers three independently written shaders.
 
-```sh
-# Ripple with the optional ASCII banner
-./scripts/install.sh --preset ripple --greeting banner
+![A real Ghostty cursor crossing a Git command in a rainbow trail](assets/previews/original.webp)
 
-# No shaders or greeting
-./scripts/install.sh --preset minimal
-```
+**Ripple** marks each landing with an expanding ring.
 
-The [Zsh greeting](docs/customization.md#optional-zsh-greeting) uses six cyan shades and adapts to narrow panes. Choose `simple` for a single line. No Fastfetch, FIGlet, icon fonts or shell framework required.
+![A real Ghostty cursor landing inside a ring](assets/previews/ripple.webp)
+
+Run `./scripts/install.sh --profile complete --preset ripple` to switch, or choose `minimal` for no shaders. Specify your profile each time. To adjust font size, opacity or padding, edit [config/config.ghostty](config/config.ghostty) in the clone and reinstall. [More customization](docs/customization.md)
+
+## Restore or troubleshoot
+
+Run `./scripts/uninstall.sh --dry-run`, then `./scripts/uninstall.sh` and reopen Ghostty. This restores the original entry across profile changes, or removes the managed file if you started without one. Private snapshots remain beside the config.
+
+If the greeting is short, enlarge the window and run `fastfetch-simple`. For a missing font, multiple configs or edited backups, see [troubleshooting](docs/troubleshooting.md).
 
 <details>
-<summary><strong>Set up with a coding agent</strong></summary>
+<summary><strong>Install with a coding agent</strong></summary>
 
-Copy this prompt into Codex, Claude Code, Gemini CLI or another agent you trust.
-
-> Check that this is macOS and verify Ghostty, Git and JetBrains Mono availability. Clone https://github.com/roy-tirtha/ghostty-config.git or verify the existing origin. Read the install, common, greeting and uninstall scripts. Run ./scripts/install.sh --dry-run and report the target, dependencies and any existing configuration. Preserve my files. Ask before replacing an existing file or installing any dependency. Use Original with the greeting off unless I choose otherwise. After approval, install with the agreed flags and --yes. Never edit shared shell profiles or other terminals. Run ghostty +validate-config and verify only the relevant settings and shader paths with ghostty +show-config. Report what changed, any warnings, the backup location and the restore command. Keep private settings out of the report.
+> Verify the origin at https://github.com/roy-tirtha/ghostty-config and read the installer, dependency pins, shell launcher and restore script. Check macOS, Ghostty, Git and JetBrains Mono SemiBold. Ask which profile I want. Check the Complete CLI dependencies if selected. Run the chosen profile with --dry-run and explain the destination, downloads, backup and replacement. Get approval before installing dependencies or replacing settings. Never edit shared shell files or change my default shell. Install, validate Ghostty and verify the active profile and shader paths without printing private values. Tell me how to restart and restore.
 
 </details>
 
-## Restore your previous setup
-
-```sh
-./scripts/uninstall.sh --dry-run
-./scripts/uninstall.sh
-```
-
-Reopen Ghostty. Uninstall restores your pre-install file, even after switching presets. If you started without one, it removes the managed config. Private snapshots stay in the `night-owl` folder beside the configuration.
-
-[Install and restore](docs/installation.md) · [Adjust colors, blur and fonts](docs/customization.md) · [Troubleshooting](docs/troubleshooting.md)
-
-## Compatibility and credits
-
-Captured on Apple Silicon with Ghostty 1.4.0. Intel macOS is unverified. Contributors can run `python3 tests/check.py` on a Mac with Ghostty installed.
-
-Built with Ghostty’s Night Owl palette. Original project code and bundled shaders are [MIT licensed](LICENSE). See [credits and third-party notices](THIRD_PARTY_NOTICES.md) for the reference effects and fonts.
+Tested locally on Apple Silicon with Ghostty 1.4.0. Fresh macOS and Intel execution remain unverified. [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
